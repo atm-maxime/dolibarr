@@ -1397,7 +1397,8 @@ abstract class CommonObject
 		// phpcs:enable
 		$contacts = $objFrom->liste_contact(-1, $source);
 		foreach ($contacts as $contact) {
-			if ($this->add_contact($contact['id'], $contact['fk_c_type_contact'], $contact['source']) < 0) {
+			// Type code, not id: the type id belongs to the source element and is wrong on another element type
+			if ($this->add_contact($contact['id'], $contact['code'], $contact['source']) < 0) {
 				return -1;
 			}
 		}
@@ -6420,11 +6421,12 @@ abstract class CommonObject
 	 */
 	public function addThumbs($file, $quality = 50)
 	{
+		require_once DOL_DOCUMENT_ROOT.'/core/lib/images.lib.php';
+
 		$file_osencoded = dol_osencode($file);
 
-		if (file_exists($file_osencoded)) {
-			require_once DOL_DOCUMENT_ROOT.'/core/lib/images.lib.php';
-
+		// Not an image file name (e.g. a PDF renamed on a Documents tab): nothing to do
+		if (file_exists($file_osencoded) && image_format_supported($file) >= 0) {
 			$tmparraysize = getDefaultImageSizes();
 			$maxwidthsmall = $tmparraysize['maxwidthsmall'];
 			$maxheightsmall = $tmparraysize['maxheightsmall'];
@@ -10152,7 +10154,7 @@ abstract class CommonObject
 
 		if (count($filearray)) {
 			if ($sortfield && $sortorder) {
-				$filearray = dol_sort_array($filearray, $sortfield, $sortorder);
+				$filearray = dol_sort_array($filearray, $sortfield, $sortorder, 1);
 			}
 
 			foreach ($filearray as $key => $val) {
